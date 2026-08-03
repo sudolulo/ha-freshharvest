@@ -22,6 +22,14 @@
       <div class='cart-customize-wrapper'><div>Shop tomorrow</div></div>
     </div>
   </div>
+  <!-- The free-delivery bar is only rendered on carts BELOW the threshold, which
+       is why the threshold is read once and applied to every order. -->
+  <div id='DeliveryProgressBar-1000002' class='basket-progress'>
+    <div class='progress-message'>You're so close! $37.00 away from free delivery!</div>
+    <div class='progress'>
+      <progress id='DeliveryProgress-1000002' class='progress-free-delivery' value='33' max='70.00'></progress>
+    </div>
+  </div>
   <div id='OrderTotals-1000002'>
     <div class='cart-summary'>
       <span class='summary-item label'>Subtotal</span><span class='summary-item value'>$33.00</span>
@@ -29,6 +37,7 @@
       <span class='summary-item label'>Tax</span><span class='summary-item value'>$0.99</span>
       <span class='summary-item label'>Delivery</span><span class='summary-item value'>$5.99</span>
       <span class='summary-item label demi-bold total'>Order Total <span class='order-total-see-details'>See Details</span></span><span class='summary-item value'>$39.98</span>
+      <span class='summary-item label'>Potential Bounty Savings</span><span class='summary-item value'>$5.99</span>
     </div>
   </div>
 
@@ -55,7 +64,7 @@
         </div>
       </div>
     </div>
-    <div id='DODRow-3' class='cart-item qv-button shop-item-cursor' data-qvid='8961'>
+    <div id='DODRow-3' class='cart-item qv-button shop-item-cursor' data-qvid='5001'>
       <img class='cart-item-img' src='https://cdn.freshharvest.com/x.jpg' alt='Black Mission Figs' />
       <div class='item-details'>
         <span class='item-name'><div>Black Mission Figs</div></span>
@@ -64,14 +73,14 @@
         <div class='item-order-wrapper'>
           <div class='item-order item-order-disabled'>
             <div class='btn-round item-order-remove qv-ignore'></div>
-            <span class='item-order-quantity qv-ignore' data-item-quantity='8961'>1</span>
+            <span class='item-order-quantity qv-ignore' data-item-quantity='5001'>1</span>
             <div class='btn-round item-order-add qv-ignore'></div>
           </div>
         </div>
       </div>
     </div>
     <!-- Multi-quantity add-on: item-total is the EXTENDED price, 4 x $4.49. -->
-    <div id='DODRow-4' class='cart-item qv-button shop-item-cursor' data-qvid='9012'>
+    <div id='DODRow-4' class='cart-item qv-button shop-item-cursor' data-qvid='5002'>
       <img class='cart-item-img' src='https://cdn.freshharvest.com/y.jpg' alt='Complete Recovery Smoothie' />
       <div class='item-details'>
         <span class='item-name'><div>Complete Recovery Smoothie</div></span>
@@ -80,13 +89,13 @@
         <div class='item-order-wrapper'>
           <div class='item-order item-order-disabled'>
             <div class='btn-round item-order-remove qv-ignore'></div>
-            <span class='item-order-quantity qv-ignore' data-item-quantity='9012'>4</span>
+            <span class='item-order-quantity qv-ignore' data-item-quantity='5002'>4</span>
             <div class='btn-round item-order-add qv-ignore'></div>
           </div>
         </div>
       </div>
     </div>
-    <div id='DODRow-5' class='cart-item qv-button shop-item-cursor' data-qvid='9105'>
+    <div id='DODRow-5' class='cart-item qv-button shop-item-cursor' data-qvid='5003'>
       <img class='cart-item-img' src='https://cdn.freshharvest.com/z.jpg' alt='Organic Fruit Punch Juice Boxes' />
       <div class='item-details'>
         <span class='item-name'><div>Organic Fruit Punch Juice Boxes</div></span>
@@ -95,7 +104,7 @@
         <div class='item-order-wrapper'>
           <div class='item-order item-order-disabled'>
             <div class='btn-round item-order-remove qv-ignore'></div>
-            <span class='item-order-quantity qv-ignore' data-item-quantity='9105'>2</span>
+            <span class='item-order-quantity qv-ignore' data-item-quantity='5003'>2</span>
             <div class='btn-round item-order-add qv-ignore'></div>
           </div>
         </div>
@@ -107,9 +116,11 @@
       <!-- Self-consistent: box 33.00 + add-ons 39.93 = 72.93 subtotal, which is
            over the $70 free-delivery threshold, hence the $0.00 fee. -->
       <span class='summary-item label'>Subtotal</span><span class='summary-item value'>$72.93</span>
+      <span class='summary-item label'>Driver Tip</span><span class='summary-item value'>$4.00</span>
       <span class='summary-item label'>Tax</span><span class='summary-item value'>$2.19</span>
       <span class='summary-item label'>Delivery</span><span class='summary-item value'>$0.00</span>
-      <span class='summary-item label demi-bold total'>Order Total <span>See Details</span></span><span class='summary-item value'>$75.12</span>
+      <span class='summary-item label demi-bold total'>Order Total <span>See Details</span></span><span class='summary-item value'>$79.12</span>
+      <span class='summary-item label'>Potential Bounty Savings</span><span class='summary-item value'>$5.69</span>
     </div>
   </div>
 
