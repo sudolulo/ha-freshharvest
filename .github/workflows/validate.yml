@@ -33,7 +33,9 @@ concurrency:
 jobs:
   hassfest:
     name: hassfest
-    if: ${{ github.server_url != 'https://git.arch.fyi' }}
+    # Gitea runs these docker-based actions on a runner with no Docker socket, and its
+    # server-side job `if` does not see git.arch.fyi as server_url, so gate on GitHub itself.
+    if: ${{ github.server_url == 'https://github.com' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +43,9 @@ jobs:
 
   hacs:
     name: HACS
-    if: ${{ github.server_url != 'https://git.arch.fyi' }}
+    # Gitea runs these docker-based actions on a runner with no Docker socket, and its
+    # server-side job `if` does not see git.arch.fyi as server_url, so gate on GitHub itself.
+    if: ${{ github.server_url == 'https://github.com' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
