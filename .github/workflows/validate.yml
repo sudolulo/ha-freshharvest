@@ -25,6 +25,11 @@ on:
 # runs both jobs green on every push. The condition is written as "not Gitea" rather than
 # "is GitHub" on purpose, so an unexpected server_url still RUNS the checks instead of quietly
 # dropping them.
+# A newer push or PR update cancels this workflow's older run on the same ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   hassfest:
     name: hassfest
