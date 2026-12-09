@@ -63,11 +63,3 @@ def test_no_platform_awaits_the_portal_during_setup():
         "portal round-trip awaited during entity setup (blocks setup, can "
         f"exceed SLOW_SETUP_MAX_WAIT): {offenders}"
     )
-
-
-def test_select_still_loads_its_options_off_the_setup_path():
-    """The fix must defer the listing, not delete it: the select still fetches
-    its options, just in a background task rather than inline in setup."""
-    source = (COMPONENT / "select.py").read_text(encoding="utf-8")
-    assert "async_create_background_task" in source
-    assert "async_list_baskets" in source

@@ -253,25 +253,6 @@ def test_portal_posts_urlencoded_to_the_site():
 # --- the workflow -------------------------------------------------------------
 
 
-def test_workflow_lives_where_gitea_reads_it():
-    # Gitea reads only the FIRST of .gitea/workflows and .github/workflows that
-    # exists; creating .gitea/workflows would silently stop every workflow here.
-    assert WORKFLOW.is_file()
-    assert not (ROOT / ".gitea" / "workflows").exists()
-
-
-def test_workflow_shape():
-    yaml = pytest.importorskip("yaml")
-    doc = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
-    triggers = doc.get("on", doc.get(True))  # YAML 1.1 reads a bare `on` as True
-    assert set(triggers) == {"schedule", "workflow_dispatch"}
-    assert triggers["schedule"] == [{"cron": "41 11 * * *"}]
-    assert doc["permissions"] == {"contents": "read"}
-    [job] = doc["jobs"].values()
-    assert job["timeout-minutes"] == 10
-    assert "github.server_url" in job["if"]
-
-
 def test_workflow_and_script_keep_private_details_out():
     text = WORKFLOW.read_text(encoding="utf-8")
     code = "\n".join(

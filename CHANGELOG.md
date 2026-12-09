@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Live compatibility checks start only from protected refs**: neither compatibility workflow accepts `workflow_dispatch` any more. `compat-auth.yml` runs on demand from an owner-only `compat-auth-*` tag, and `compat.yml` runs its path-triggered check only on pushes to `main`.
+- **Leaner repository**: removed the one-off pre-publish `scripts/audit.sh` and four tests that pinned source text or workflow layout rather than behaviour (one of them, the workflow-shape check, was stale and only passed because CI skips it without PyYAML).
 - **Secret scan runs a digest-pinned Gitleaks image**: the scan uses the Gitleaks 8.30.1 container image by digest instead of downloading and unpacking the release archive in the job.
 
 ## [0.5.1] - 2026-09-21
