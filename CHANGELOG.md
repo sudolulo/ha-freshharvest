@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- hassfest and HACS validation run only on GitHub (`server_url == https://github.com`); on Gitea they failed for want of a Docker socket because the old `!= git.arch.fyi` gate never matched.
 - CI: a newer push or PR update cancels the older queued or running test run on the same ref (workflow `concurrency`), so superseded commits no longer hold the shared runner; release and publish workflows queue instead of cancelling.
 - **Live compatibility checks start only from protected refs**: neither compatibility workflow accepts `workflow_dispatch` any more. `compat-auth.yml` runs on demand from an owner-only `compat-auth-*` tag, and `compat.yml` runs its path-triggered check only on pushes to `main`.
 - **Leaner repository**: removed the one-off pre-publish `scripts/audit.sh` and four tests that pinned source text or workflow layout rather than behaviour (one of them, the workflow-shape check, was stale and only passed because CI skips it without PyYAML).
