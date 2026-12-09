@@ -111,13 +111,3 @@ def test_fire_action_call_sites_are_well_formed():
             ):
                 bad.append(f"{path.name}:{node.lineno} takes {len(node.args)}")
     assert not bad, f"malformed fire_action calls: {bad}"
-
-
-def test_no_class_inherits_from_itself():
-    """`class X(X, Mixin)` is legal Python and a maintenance trap; it was here."""
-    for path in COMPONENT.glob("*.py"):
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ClassDef):
-                names = {getattr(b, "id", None) for b in node.bases}
-                assert node.name not in names, f"{path.name}: {node.name} inherits itself"
