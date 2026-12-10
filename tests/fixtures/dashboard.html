@@ -2,6 +2,11 @@
   Minimal stand-in for /p/dashboard/details, mirroring the real portal markup.
   Synthetic on purpose: the live page carries the account holder's name,
   address and phone number, which must not live in the repo.
+
+  The cart footers (.order-totals) follow the markup live since 2026-12-10:
+  totals keyed by data-order-totals='<delivery id>' inside each cart, where they
+  used to be a sibling <div id='OrderTotals-<id>'>. Popup tokens, the promo
+  form and client ids were removed from the sample.
 -->
 <html>
 <body>
@@ -21,26 +26,40 @@
       <div class='item-total'>$33.00</div>
       <div class='cart-customize-wrapper'><div>Shop tomorrow</div></div>
     </div>
-  </div>
-  <!-- The free-delivery bar is only rendered on carts BELOW the threshold, which
-       is why the threshold is read once and applied to every order. -->
-  <div id='DeliveryProgressBar-1000002' class='basket-progress'>
-    <div class='progress-message'>You're so close! $37.00 away from free delivery!</div>
-    <div class='progress'>
-      <progress id='DeliveryProgress-1000002' class='progress-free-delivery' value='33' max='70.00'></progress>
+    <div class='cart-footer cart-summary-view-toggle'>
+      <div class='order-totals'>
+        <div class='order-totals-triangle cart-summary-view order-manage-triangle-down order-total-hidden'><span class='triangle-down-blue'></span></div>
+        <!-- The free-delivery bar is only rendered on carts BELOW the threshold, which
+             is why the threshold is read once and applied to every order. -->
+        <div id='DeliveryProgressBar-1000002' class='basket-progress'>
+          <div class='progress-message'>You're so close! $37.00 away from free delivery!</div>
+          <div class='progress'>
+            <progress id='DeliveryProgress-1000002' class='progress-free-delivery' value='33' max='70.00'></progress>
+          </div>
+        </div>
+        <div data-order-totals='1000002'>
+          <div class='cart-summary'>
+            <span class='summary-item label cart-summary-view order-total-hidden'>Subtotal</span>
+            <span class='summary-item value cart-summary-view order-total-hidden'>$33.00</span>
+            <span class='summary-item label cart-summary-view order-total-hidden'>Driver Tip</span>
+            <span class='summary-item value cart-summary-view order-total-hidden'><a class='link-dark-green-normal underline cart-summary-view-no-toggle' href='#/'>Add Tip</a></span>
+            <span class='summary-item label cart-summary-view order-total-hidden'>Tax</span>
+            <span class='summary-item value cart-summary-view order-total-hidden'>$0.99</span>
+            <span class='summary-item label cart-summary-view order-total-hidden'>Delivery</span>
+            <span class='summary-item value cart-summary-view order-total-hidden'>$5.99</span>
+            <span class='summary-item label demi-bold total'>Order Total <span class='order-total-see-details'><span class='cart-summary-view'>See Details</span><span class='cart-summary-view order-total-hidden'>Hide Details</span></span></span>
+            <span class='summary-item value demi-bold total'>$39.98</span>
+            <span class='summary-item label green-dark demi-bold cart-summary-view order-total-hidden'><a href='/p/bounty'>Potential Bounty Savings</a></span>
+            <span class='summary-item value green-dark demi-bold cart-summary-view order-total-hidden'>$5.99</span>
+          </div>
+          <div class='skip-donate-restore-promo cart-summary-view order-total-hidden'>
+            <button class='btn-primary-small cart-skip-action cart-summary-view-no-toggle'>Donate</button>
+            <button class='btn-primary-small cart-skip-action cart-summary-view-no-toggle'>Skip</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-  <div id='OrderTotals-1000002'>
-    <div class='cart-summary'>
-      <span class='summary-item label'>Subtotal</span><span class='summary-item value'>$33.00</span>
-      <span class='summary-item label'>Driver Tip</span><span class='summary-item value'>Add Tip</span>
-      <span class='summary-item label'>Tax</span><span class='summary-item value'>$0.99</span>
-      <span class='summary-item label'>Delivery</span><span class='summary-item value'>$5.99</span>
-      <span class='summary-item label demi-bold total'>Order Total <span class='order-total-see-details'>See Details</span></span><span class='summary-item value'>$39.98</span>
-      <span class='summary-item label'>Potential Bounty Savings</span><span class='summary-item value'>$5.99</span>
-    </div>
-  </div>
-
   <!-- Locked cart: past its cutoff, arriving next, contents final. -->
   <div class='cart-contents cart-contents-skipped' data-cart-select='1000001'>
     <div class='cart-basket-columns'>
@@ -110,17 +129,27 @@
         </div>
       </div>
     </div>
-  </div>
-  <div id='OrderTotals-1000001'>
-    <div class='cart-summary'>
-      <!-- Self-consistent: box 33.00 + add-ons 39.93 = 72.93 subtotal, which is
-           over the $70 free-delivery threshold, hence the $0.00 fee. -->
-      <span class='summary-item label'>Subtotal</span><span class='summary-item value'>$72.93</span>
-      <span class='summary-item label'>Driver Tip</span><span class='summary-item value'>$4.00</span>
-      <span class='summary-item label'>Tax</span><span class='summary-item value'>$2.19</span>
-      <span class='summary-item label'>Delivery</span><span class='summary-item value'>$0.00</span>
-      <span class='summary-item label demi-bold total'>Order Total <span>See Details</span></span><span class='summary-item value'>$79.12</span>
-      <span class='summary-item label'>Potential Bounty Savings</span><span class='summary-item value'>$5.69</span>
+    <div class='cart-footer cart-summary-view-toggle'>
+      <div class='order-totals'>
+        <div data-order-totals='1000001'>
+          <div class='cart-summary'>
+            <!-- Self-consistent: box 33.00 + add-ons 39.93 = 72.93 subtotal, which is
+                 over the $70 free-delivery threshold, hence the $0.00 fee. -->
+            <span class='summary-item label cart-summary-view order-total-hidden'>Subtotal</span>
+            <span class='summary-item value cart-summary-view order-total-hidden'>$72.93</span>
+            <span class='summary-item label cart-summary-view order-total-hidden'>Driver Tip</span>
+            <span class='summary-item value cart-summary-view order-total-hidden'>$4.00</span>
+            <span class='summary-item label cart-summary-view order-total-hidden'>Tax</span>
+            <span class='summary-item value cart-summary-view order-total-hidden'>$2.19</span>
+            <span class='summary-item label cart-summary-view order-total-hidden'>Delivery</span>
+            <span class='summary-item value cart-summary-view order-total-hidden'>$0.00</span>
+            <span class='summary-item label demi-bold total'>Order Total <span class='order-total-see-details'><span class='cart-summary-view'>See Details</span><span class='cart-summary-view order-total-hidden'>Hide Details</span></span></span>
+            <span class='summary-item value demi-bold total'>$79.12</span>
+            <span class='summary-item label green-dark demi-bold cart-summary-view order-total-hidden'><a href='/p/bounty'>Potential Bounty Savings</a></span>
+            <span class='summary-item value green-dark demi-bold cart-summary-view order-total-hidden'>$5.69</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 

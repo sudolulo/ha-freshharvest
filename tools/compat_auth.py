@@ -140,9 +140,9 @@ def run_checks(portal: Portal, email: str, password: str) -> list[Row]:
     check("carts render as div.cart-contents[data-cart-select]",
           "cart-contents" in dash and "data-cart-select" in dash,
           "no orders parsed: every order sensor goes unknown")
-    check("order totals render as #OrderTotals-<id>",
-          "OrderTotals-" in dash,
-          "totals go unknown while dates still work")
+    check("order totals render as [data-order-totals=<id>]",
+          bool(re.search(r"data-order-totals='\d+'", dash)),
+          "total sensors go unavailable while dates still work")
     check("the shopping window lives in .cart-customize-wrapper",
           "cart-customize-wrapper" in dash,
           "every order looks locked; skip and add refuse")

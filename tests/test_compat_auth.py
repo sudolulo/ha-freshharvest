@@ -34,7 +34,7 @@ HEALTHY = {
     "/p/dashboard/details": (
         "Your deliveries are Tuesdays. Next Arriving: Tue, Aug 4"
         "<div class='cart-contents' data-cart-select='1'>"
-        "<span id='OrderTotals-123'>$66.16</span>"
+        "<div data-order-totals='1'>$66.16</div>"
         "<div class='cart-customize-wrapper'>Shop tomorrow</div>"
         "<progress value='38.42' max='50.00'></progress></div>"
     ),

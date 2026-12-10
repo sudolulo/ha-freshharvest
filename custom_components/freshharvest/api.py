@@ -52,7 +52,7 @@ _NEXT_ARRIVING_RE = re.compile(
 )
 _TAB_DATE_RE = re.compile(r"(?P<month>\d{1,2})/(?P<day>\d{1,2})")
 _ORDINAL_RE = re.compile(r"(\d+)(?:st|nd|rd|th)", re.IGNORECASE)
-_MONEY_RE = re.compile(r"-?\$\s*([\d,]+\.\d{2})")
+_MONEY_RE = re.compile(r"(-?)\$\s*([\d,]+\.\d{2})")
 
 
 class FreshHarvestError(Exception):
@@ -70,7 +70,9 @@ def _money(text: str | None) -> float | None:
     match = _MONEY_RE.search(text)
     if not match:
         return None
-    return float(match.group(1).replace(",", ""))
+    amount = float(match.group(2).replace(",", ""))
+    # A discount line reads "-$5.00"; dropping the sign would add it instead.
+    return -amount if match.group(1) else amount
 
 
 def _text(node, selector: str) -> str | None:
@@ -110,6 +112,10 @@ class DeliveryOrder:
     bounty_savings: float | None = None
     # How much more this order needs to qualify for free delivery, 0.0 once it does.
     free_delivery_remaining: float | None = None
+    # Why the totals block could not be trusted, if it could not. Every field
+    # read from it is then None and its sensors go unavailable: a missing
+    # number is recoverable, a wrong one on a dashboard is not.
+    totals_error: str | None = None
     # Non-empty only while the order can still be changed, e.g. "Shop tomorrow"
     # or "Shop thru Sunday 8/9". Empty once the order is locked for packing.
     shop_window: str | None = None
@@ -206,6 +212,65 @@ def _parse_tab_date(raw: str, anchor: date | None) -> date | None:
     return candidate
 
 
+# Lines of the totals block a trustworthy order always has.
+_REQUIRED_TOTALS = ("subtotal", "tax", "delivery_fee", "total")
+
+
+def _parse_totals(block, order: DeliveryOrder) -> str | None:
+    """Fill ``order``'s totals from its summary block; return why not, if not.
+
+    Labels and values alternate as ``.summary-item`` spans, each value right
+    after its label. The order total must equal the sum of every other line
+    except the bounty savings (marketing, not a charge). That catches a value
+    paired with the wrong label and a new charge or discount line this parser
+    does not know, either of which would otherwise publish a wrong number.
+    """
+    if block is None:
+        return "order totals block not found"
+    items = block.select(".summary-item")
+    if len(items) % 2:
+        return "order totals labels and values are out of step"
+    found: dict[str, float | None] = {}
+    charges: list[float] = []
+    for label, value in zip(items[::2], items[1::2]):
+        if "label" not in (label.get("class") or []) or "value" not in (
+            value.get("class") or []
+        ):
+            return "order totals labels and values are out of step"
+        key = label.get_text(" ", strip=True).lower()
+        amount = _money(value.get_text(" ", strip=True))
+        if key.startswith("order total"):
+            found["total"] = amount
+            continue
+        if "bounty savings" in key:
+            found["bounty_savings"] = amount
+            continue
+        field_name = next(
+            (name for prefix, name in (
+                ("subtotal", "subtotal"),
+                ("tax", "tax"),
+                ("delivery", "delivery_fee"),
+                # Reads "Add Tip" until one is set, which is not an amount.
+                ("driver tip", "driver_tip"),
+            ) if key.startswith(prefix)),
+            None,
+        )
+        if field_name is not None:
+            found[field_name] = amount
+        elif amount is None:
+            return f"order totals line {key!r} is not an amount"
+        if amount is not None:
+            charges.append(amount)
+    missing = [name for name in _REQUIRED_TOTALS if found.get(name) is None]
+    if missing:
+        return f"order totals missing {', '.join(missing)}"
+    if round(sum(charges), 2) != found["total"]:
+        return "order total does not equal the sum of its lines"
+    for name, amount in found.items():
+        setattr(order, name, amount)
+    return None
+
+
 def parse_dashboard(html: str) -> AccountSnapshot:
     """Parse ``/p/dashboard/details`` into a snapshot."""
     soup = BeautifulSoup(html, "html.parser")
@@ -267,26 +332,16 @@ def parse_dashboard(html: str) -> AccountSnapshot:
                 )
             )
 
-        totals = soup.select_one(f"#OrderTotals-{delivery_id}")
-        if totals is not None:
-            labels = totals.select(".summary-item.label")
-            values = totals.select(".summary-item.value")
-            for label, value in zip(labels, values):
-                key = label.get_text(" ", strip=True).lower()
-                amount = _money(value.get_text(" ", strip=True))
-                if key.startswith("order total"):
-                    order.total = amount
-                elif key.startswith("subtotal"):
-                    order.subtotal = amount
-                elif key.startswith("tax"):
-                    order.tax = amount
-                elif key.startswith("delivery"):
-                    order.delivery_fee = amount
-                elif key.startswith("driver tip"):
-                    # Reads "Add Tip" until one is set, which is not an amount.
-                    order.driver_tip = amount
-                elif "bounty savings" in key:
-                    order.bounty_savings = amount
+        order.totals_error = _parse_totals(
+            soup.select_one(f"[data-order-totals='{delivery_id}']"), order
+        )
+        if order.totals_error:
+            _LOGGER.error(
+                "Fresh Harvest order %s: %s; its total sensors are unavailable "
+                "until the integration is updated for the new markup",
+                delivery_id,
+                order.totals_error,
+            )
 
         progress = soup.select_one(f"#DeliveryProgressBar-{delivery_id} progress")
         if progress is not None and snapshot.free_delivery_threshold is None:

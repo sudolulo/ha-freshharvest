@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-10
+
 ### Fixed
 
+- **Order totals read again after the 2026-12-10 freshharvest.com markup change**: the totals moved into each cart's footer and are now keyed by `data-order-totals='<id>'` instead of `id='OrderTotals-<id>'`, so the total, subtotal, tax, delivery-fee and free-delivery-remaining sensors had gone unknown. When a cart's totals block is missing, a required line is not an amount, or the order total does not equal the sum of its lines, those sensors now go **unavailable** and an error is logged instead of reporting a number that might be wrong. A discount shown as `-$5.00` now subtracts. The signed-in compatibility check asserts the new attribute. Prior art: none needed -- a fix.
 - **Gitea runs the GitHub-style workflows again**: `secret-scan.yml` moved from `.gitea/workflows/` to `.github/workflows/`. Gitea reads only the first workflow directory that exists, so the lone `.gitea/workflows/` file had stopped every `.github/workflows/` workflow on Gitea.
 
 ### Changed
