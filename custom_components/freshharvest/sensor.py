@@ -63,6 +63,8 @@ class FreshHarvestSensorDescription(SensorEntityDescription):
     scope: Scope = "next_order"
     value_fn: Callable[[Any], Any]
     attrs_fn: Callable[[Any], dict[str, Any]] | None = None
+    # Read from the order's totals block: unavailable when that failed to parse.
+    from_totals: bool = False
 
 
 def _money(**kwargs) -> FreshHarvestSensorDescription:
@@ -136,12 +138,14 @@ SENSORS: tuple[FreshHarvestSensorDescription, ...] = (
     _money(
         key="next_delivery_total",
         translation_key="next_delivery_total",
+        from_totals=True,
         value_fn=lambda o: o.total,
         attrs_fn=_total_attrs,
     ),
     _money(
         key="next_delivery_subtotal",
         translation_key="next_delivery_subtotal",
+        from_totals=True,
         value_fn=lambda o: o.subtotal,
     ),
     _money(
@@ -157,11 +161,13 @@ SENSORS: tuple[FreshHarvestSensorDescription, ...] = (
     _money(
         key="next_delivery_tax",
         translation_key="next_delivery_tax",
+        from_totals=True,
         value_fn=lambda o: o.tax,
     ),
     _money(
         key="next_delivery_delivery_fee",
         translation_key="next_delivery_delivery_fee",
+        from_totals=True,
         value_fn=lambda o: o.delivery_fee,
     ),
     FreshHarvestSensorDescription(
@@ -185,6 +191,7 @@ SENSORS: tuple[FreshHarvestSensorDescription, ...] = (
     _money(
         key="open_order_total",
         translation_key="open_order_total",
+        from_totals=True,
         scope="open_order",
         value_fn=lambda o: o.total,
         attrs_fn=_total_attrs,
@@ -192,6 +199,7 @@ SENSORS: tuple[FreshHarvestSensorDescription, ...] = (
     _money(
         key="open_order_free_delivery_remaining",
         translation_key="open_order_free_delivery_remaining",
+        from_totals=True,
         scope="open_order",
         value_fn=lambda o: o.free_delivery_remaining,
     ),
@@ -231,6 +239,16 @@ class FreshHarvestSensor(FreshHarvestEntity, SensorEntity):
     ) -> None:
         super().__init__(coordinator, entry, description.key)
         self.entity_description = description
+
+    @property
+    def available(self) -> bool:
+        """Unavailable, never a wrong number, when the order totals did not parse."""
+        if not super().available:
+            return False
+        if not self.entity_description.from_totals:
+            return True
+        target = self.target(self.entity_description.scope)
+        return target is None or target.totals_error is None
 
     @property
     def native_value(self) -> Any:

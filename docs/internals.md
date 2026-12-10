@@ -63,6 +63,12 @@ Two invariants hold against the portal's own arithmetic, and tests assert both:
 - `open_order_free_delivery_remaining` reaching `0.00` always coincides with a
   `0.00` delivery fee
 
+A third is enforced at parse time rather than in tests: an order total must
+equal the sum of its other summary lines (bounty savings excluded). When it does
+not, or the cart's `[data-order-totals]` block is missing or a required line is
+not an amount, every sensor read from that block goes unavailable and an error
+is logged, rather than showing a number that may be wrong.
+
 ## Drift detection
 
 freshharvest.com has no API and no stability contract — this integration reads

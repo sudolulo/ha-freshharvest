@@ -133,6 +133,35 @@ def test_driver_tip_placeholder_is_not_money(snapshot):
     assert api._money("Add Tip") is None
     assert api._money("$1,234.50") == 1234.50
     assert api._money("$0.00") == 0.0
+    # A discount must subtract when the order total is reconciled.
+    assert api._money("-$5.00") == -5.0
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        # The block is not where the parser looks (the 2026-12-10 markup move).
+        ("data-order-totals='1000002'", "data-order-totals='9999999'"),
+        # A value paired with the wrong label: the sum no longer reconciles.
+        ("<span class='summary-item value demi-bold total'>$39.98</span>",
+         "<span class='summary-item value demi-bold total'>$5.99</span>"),
+        # A required line that is not an amount.
+        ("cart-summary-view order-total-hidden'>$0.99</span>",
+         "cart-summary-view order-total-hidden'>Pending</span>"),
+    ],
+    ids=["block-moved", "mispaired", "not-an-amount"],
+)
+def test_untrustworthy_totals_report_no_numbers(old, new):
+    """Totals that cannot be trusted become an error, never a wrong number."""
+    html = FIXTURE.read_text(encoding="utf-8")
+    assert html.count(old) == 1
+    order = api.parse_dashboard(html.replace(old, new)).open_order
+    assert order.totals_error
+    assert (order.total, order.subtotal, order.tax, order.delivery_fee) == (
+        None, None, None, None,
+    )
+    assert order.free_delivery_remaining is None
+    assert api.parse_dashboard(html).open_order.totals_error is None
 
 
 def test_tab_date_rolls_over_the_year():
