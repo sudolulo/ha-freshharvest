@@ -51,7 +51,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.15"
 
       # Exit 5: every assumption holds. 10: drift. Anything else: it could not run.
       - name: Check the markup behind the login
