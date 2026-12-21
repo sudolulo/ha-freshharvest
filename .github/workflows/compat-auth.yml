@@ -49,9 +49,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.13"
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/uv/python
+          key: uv-python-3.13-${{ runner.os }}-${{ runner.arch }}
+      - name: Prepare cached Python 3.13
+        run: |
+          uv venv --python 3.13 "$RUNNER_TEMP/py313"
+          echo "$RUNNER_TEMP/py313/bin" >> "$GITHUB_PATH"
 
       # Exit 5: every assumption holds. 10: drift. Anything else: it could not run.
       - name: Check the markup behind the login
